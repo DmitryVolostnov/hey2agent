@@ -204,6 +204,7 @@ final class Model {
             let live = all.filter { $0.status != "idle" }.sorted { $0.since < $1.since }
             let idle = Array(all.filter { $0.status == "idle" }
                 .sorted { ($0.ended ?? $0.updated) > ($1.ended ?? $1.updated) }.prefix(10))
+            celebrateFinished(all)
             if live != sessions { sessions = live }
             if idle != recent { recent = idle }
             for p in all.map(\.project) where !knownProjects.contains(p) { knownProjects.append(p) }
@@ -329,6 +330,27 @@ final class Model {
     func reply(_ text: String) {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if !t.isEmpty { send("text\n\(t)") }
+    }
+
+    // MARK: confetti
+
+    /// Confetti under the card when a task finishes.
+    var confetti = UserDefaults.standard.object(forKey: "confetti") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(confetti, forKey: "confetti") }
+    }
+    var celebrations = 0
+    private var lastStatus: [String: String] = [:]
+
+    /// working → waiting / finished / idle = the agent just finished its turn. Not after «Cancel»
+    /// (stopping) and not for a chat that merely went stale (its «ended» is old).
+    private func celebrateFinished(_ all: [AgentSession]) {
+        let now = Date().timeIntervalSince1970
+        let done = all.contains { s in
+            lastStatus[s.id] == "working" && ["waiting", "finished", "idle"].contains(s.status)
+                && now - (s.ended ?? now) < 60
+        }
+        if done { celebrations += 1 }
+        lastStatus = Dictionary(all.map { ($0.id, $0.status) }, uniquingKeysWith: { a, _ in a })
     }
 
     // MARK: auto-mute during calls
@@ -699,6 +721,9 @@ struct HUDRoot: View {
         // The window never resizes (that caused the jitter): the card sits at the top of a fixed,
         // transparent canvas and grows downward inside it.
         .frame(width: HUDPanel.canvas.width, height: HUDPanel.canvas.height, alignment: .top)
+        .overlay {
+            if model.confetti { ConfettiBurst(trigger: model.celebrations, card: model.cardFrame) }
+        }
     }
 }
 
@@ -1128,6 +1153,7 @@ struct SettingsMenu: View {
             Toggle(String(localized: "Voice mode"), isOn: Binding(get: { model.enabled }, set: { model.setEnabled($0) }))
             Toggle(String(localized: "Mute (meeting)"), isOn: Binding(get: { model.muted }, set: { model.setMuted($0) }))
             Toggle(String(localized: "Mute automatically during calls"), isOn: $model.autoMuteCalls)
+            Toggle(String(localized: "Confetti when a task finishes"), isOn: $model.confetti)
             Divider()
             // One voice for everything, or a voice per language (Russian / English).
             Picker(String(localized: "Voice"), selection: Binding(

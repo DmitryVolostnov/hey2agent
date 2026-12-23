@@ -63,6 +63,7 @@
 "Voice mode" = "Голосовой режим";
 "Mute (meeting)" = "Без звука (встреча)";
 "Mute automatically during calls" = "Выключать звук во время звонков";
+"Confetti when a task finishes" = "Конфетти, когда задача готова";
 "Voice" = "Голос";
 "Match the language" = "По языку ответа";
 "Russian voice" = "Голос для русского";

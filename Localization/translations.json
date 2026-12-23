@@ -158,7 +158,8 @@
     "Match the language": "По языку ответа",
     "Russian voice": "Голос для русского",
     "Mute automatically during calls": "Выключать звук во время звонков",
-    "Muted during the %@ call — unmutes when it ends": "Звук выключен на время звонка в %@ — включится сам"
+    "Muted during the %@ call — unmutes when it ends": "Звук выключен на время звонка в %@ — включится сам",
+    "Confetti when a task finishes": "Конфетти, когда задача готова"
   },
   "uk": {
     "Recent": "Нещодавні",
@@ -319,7 +320,8 @@
     "Match the language": "За мовою відповіді",
     "Russian voice": "Голос для російської",
     "Mute automatically during calls": "Вимикати звук під час дзвінків",
-    "Muted during the %@ call — unmutes when it ends": "Звук вимкнено на час дзвінка в %@ — увімкнеться сам"
+    "Muted during the %@ call — unmutes when it ends": "Звук вимкнено на час дзвінка в %@ — увімкнеться сам",
+    "Confetti when a task finishes": "Конфеті, коли завдання готове"
   },
   "de": {
     "Recent": "Zuletzt",
@@ -480,7 +482,8 @@
     "Match the language": "Nach Sprache der Antwort",
     "Russian voice": "Stimme für Russisch",
     "Mute automatically during calls": "Bei Anrufen automatisch stumm",
-    "Muted during the %@ call — unmutes when it ends": "Stumm während des %@-Anrufs – endet automatisch"
+    "Muted during the %@ call — unmutes when it ends": "Stumm während des %@-Anrufs – endet automatisch",
+    "Confetti when a task finishes": "Konfetti, wenn eine Aufgabe fertig ist"
   },
   "es": {
     "Recent": "Recientes",
@@ -641,7 +644,8 @@
     "Match the language": "Según el idioma",
     "Russian voice": "Voz para ruso",
     "Mute automatically during calls": "Silenciar durante las llamadas",
-    "Muted during the %@ call — unmutes when it ends": "Silenciado durante la llamada de %@; se reactiva al terminar"
+    "Muted during the %@ call — unmutes when it ends": "Silenciado durante la llamada de %@; se reactiva al terminar",
+    "Confetti when a task finishes": "Confeti al terminar una tarea"
   },
   "fr": {
     "Recent": "Récents",
@@ -802,7 +806,8 @@
     "Match the language": "Selon la langue",
     "Russian voice": "Voix pour le russe",
     "Mute automatically during calls": "Couper le son pendant les appels",
-    "Muted during the %@ call — unmutes when it ends": "Muet pendant l’appel %@ — se réactive à la fin"
+    "Muted during the %@ call — unmutes when it ends": "Muet pendant l’appel %@ — se réactive à la fin",
+    "Confetti when a task finishes": "Confettis quand une tâche est finie"
   },
   "pt-BR": {
     "Recent": "Recentes",
@@ -963,7 +968,8 @@
     "Match the language": "Conforme o idioma",
     "Russian voice": "Voz para russo",
     "Mute automatically during calls": "Silenciar durante chamadas",
-    "Muted during the %@ call — unmutes when it ends": "Silenciado durante a chamada no %@ — volta ao terminar"
+    "Muted during the %@ call — unmutes when it ends": "Silenciado durante a chamada no %@ — volta ao terminar",
+    "Confetti when a task finishes": "Confete ao concluir uma tarefa"
   },
   "it": {
     "Recent": "Recenti",
@@ -1124,7 +1130,8 @@
     "Match the language": "In base alla lingua",
     "Russian voice": "Voce per il russo",
     "Mute automatically during calls": "Silenzia durante le chiamate",
-    "Muted during the %@ call — unmutes when it ends": "Silenziato durante la chiamata %@ — si riattiva alla fine"
+    "Muted during the %@ call — unmutes when it ends": "Silenziato durante la chiamata %@ — si riattiva alla fine",
+    "Confetti when a task finishes": "Coriandoli quando un’attività è finita"
   },
   "ja": {
     "Recent": "最近",
@@ -1285,7 +1292,8 @@
     "Match the language": "回答の言語に合わせる",
     "Russian voice": "ロシア語の声",
     "Mute automatically during calls": "通話中は自動でミュート",
-    "Muted during the %@ call — unmutes when it ends": "%@ の通話中はミュート（終了後に解除）"
+    "Muted during the %@ call — unmutes when it ends": "%@ の通話中はミュート（終了後に解除）",
+    "Confetti when a task finishes": "タスク完了時に紙吹雪"
   },
   "zh-Hans": {
     "Recent": "最近",
@@ -1446,6 +1454,7 @@
     "Match the language": "按回答语言",
     "Russian voice": "俄语语音",
     "Mute automatically during calls": "通话时自动静音",
-    "Muted during the %@ call — unmutes when it ends": "%@ 通话期间静音，结束后自动恢复"
+    "Muted during the %@ call — unmutes when it ends": "%@ 通话期间静音，结束后自动恢复",
+    "Confetti when a task finishes": "任务完成时撒彩纸"
   }
 }
