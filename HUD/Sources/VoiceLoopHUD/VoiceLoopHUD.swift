@@ -705,9 +705,7 @@ struct HUDRoot: View {
         }
         // Narrow pill; hover only unfolds it downward. Full width only while talking/dictating.
         .frame(width: model.active != nil ? 380 : (model.isSquare ? IdleBadge.side : 190), alignment: .leading)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.08)))
+        .modifier(CardBackground())
         .background(GeometryReader { g in
             Color.clear
                 .onAppear { model.cardFrame = g.frame(in: .global) }
@@ -723,6 +721,24 @@ struct HUDRoot: View {
         .frame(width: HUDPanel.canvas.width, height: HUDPanel.canvas.height, alignment: .top)
         .overlay {
             if model.confetti { ConfettiBurst(trigger: model.celebrations, card: model.cardFrame) }
+        }
+    }
+}
+
+/// Liquid Glass on macOS 26+, the frosted material before that.
+struct CardBackground: ViewModifier {
+    private let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) {
+            content
+                .clipShape(shape)
+                .glassEffect(.regular, in: shape)
+        } else {
+            content
+                .background(.regularMaterial, in: shape)
+                .clipShape(shape)
+                .overlay(shape.strokeBorder(.white.opacity(0.08)))
         }
     }
 }
