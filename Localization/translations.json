@@ -159,7 +159,8 @@
     "Russian voice": "Голос для русского",
     "Mute automatically during calls": "Выключать звук во время звонков",
     "Muted during the %@ call — unmutes when it ends": "Звук выключен на время звонка в %@ — включится сам",
-    "Confetti when a task finishes": "Конфетти, когда задача готова"
+    "Confetti when a task finishes": "Конфетти, когда задача готова",
+    "needs you": "нужны вы"
   },
   "uk": {
     "Recent": "Нещодавні",
@@ -321,7 +322,8 @@
     "Russian voice": "Голос для російської",
     "Mute automatically during calls": "Вимикати звук під час дзвінків",
     "Muted during the %@ call — unmutes when it ends": "Звук вимкнено на час дзвінка в %@ — увімкнеться сам",
-    "Confetti when a task finishes": "Конфеті, коли завдання готове"
+    "Confetti when a task finishes": "Конфеті, коли завдання готове",
+    "needs you": "потрібні ви"
   },
   "de": {
     "Recent": "Zuletzt",
@@ -483,7 +485,8 @@
     "Russian voice": "Stimme für Russisch",
     "Mute automatically during calls": "Bei Anrufen automatisch stumm",
     "Muted during the %@ call — unmutes when it ends": "Stumm während des %@-Anrufs – endet automatisch",
-    "Confetti when a task finishes": "Konfetti, wenn eine Aufgabe fertig ist"
+    "Confetti when a task finishes": "Konfetti, wenn eine Aufgabe fertig ist",
+    "needs you": "wartet auf dich"
   },
   "es": {
     "Recent": "Recientes",
@@ -645,7 +648,8 @@
     "Russian voice": "Voz para ruso",
     "Mute automatically during calls": "Silenciar durante las llamadas",
     "Muted during the %@ call — unmutes when it ends": "Silenciado durante la llamada de %@; se reactiva al terminar",
-    "Confetti when a task finishes": "Confeti al terminar una tarea"
+    "Confetti when a task finishes": "Confeti al terminar una tarea",
+    "needs you": "te necesita"
   },
   "fr": {
     "Recent": "Récents",
@@ -807,7 +811,8 @@
     "Russian voice": "Voix pour le russe",
     "Mute automatically during calls": "Couper le son pendant les appels",
     "Muted during the %@ call — unmutes when it ends": "Muet pendant l’appel %@ — se réactive à la fin",
-    "Confetti when a task finishes": "Confettis quand une tâche est finie"
+    "Confetti when a task finishes": "Confettis quand une tâche est finie",
+    "needs you": "vous attend"
   },
   "pt-BR": {
     "Recent": "Recentes",
@@ -969,7 +974,8 @@
     "Russian voice": "Voz para russo",
     "Mute automatically during calls": "Silenciar durante chamadas",
     "Muted during the %@ call — unmutes when it ends": "Silenciado durante a chamada no %@ — volta ao terminar",
-    "Confetti when a task finishes": "Confete ao concluir uma tarefa"
+    "Confetti when a task finishes": "Confete ao concluir uma tarefa",
+    "needs you": "precisa de você"
   },
   "it": {
     "Recent": "Recenti",
@@ -1131,7 +1137,8 @@
     "Russian voice": "Voce per il russo",
     "Mute automatically during calls": "Silenzia durante le chiamate",
     "Muted during the %@ call — unmutes when it ends": "Silenziato durante la chiamata %@ — si riattiva alla fine",
-    "Confetti when a task finishes": "Coriandoli quando un’attività è finita"
+    "Confetti when a task finishes": "Coriandoli quando un’attività è finita",
+    "needs you": "ti aspetta"
   },
   "ja": {
     "Recent": "最近",
@@ -1293,7 +1300,8 @@
     "Russian voice": "ロシア語の声",
     "Mute automatically during calls": "通話中は自動でミュート",
     "Muted during the %@ call — unmutes when it ends": "%@ の通話中はミュート（終了後に解除）",
-    "Confetti when a task finishes": "タスク完了時に紙吹雪"
+    "Confetti when a task finishes": "タスク完了時に紙吹雪",
+    "needs you": "対応が必要"
   },
   "zh-Hans": {
     "Recent": "最近",
@@ -1455,6 +1463,7 @@
     "Russian voice": "俄语语音",
     "Mute automatically during calls": "通话时自动静音",
     "Muted during the %@ call — unmutes when it ends": "%@ 通话期间静音，结束后自动恢复",
-    "Confetti when a task finishes": "任务完成时撒彩纸"
+    "Confetti when a task finishes": "任务完成时撒彩纸",
+    "needs you": "需要你"
   }
 }

@@ -55,9 +55,12 @@ struct AgentSession: Decodable, Equatable, Identifiable {
     var activity_target: String?
     var activity_t: Double?
     var note: String?
+    /// What the agent waits for mid-turn (a permission prompt, a question) while status == "attention".
+    var attention: String?
 
     enum CodingKeys: String, CodingKey {
-        case project, title, status, since, updated, transcript, agent, ended, activity, activity_target, activity_t, note
+        case project, title, status, since, updated, transcript, agent, ended, activity, activity_target, activity_t, note,
+             attention
     }
 }
 
@@ -339,6 +342,9 @@ final class Model {
         didSet { UserDefaults.standard.set(confetti, forKey: "confetti") }
     }
     var celebrations = 0
+    /// Bumped when a chat starts waiting for the user mid-turn (sparks instead of confetti).
+    var alerts = 0
+    var needsAttention: Bool { sessions.contains { $0.status == "attention" } }
     private var lastStatus: [String: String] = [:]
 
     /// working → waiting / finished / idle = the agent just finished its turn. Not after «Cancel»
@@ -346,10 +352,13 @@ final class Model {
     private func celebrateFinished(_ all: [AgentSession]) {
         let now = Date().timeIntervalSince1970
         let done = all.contains { s in
-            lastStatus[s.id] == "working" && ["waiting", "finished", "idle"].contains(s.status)
+            ["working", "attention"].contains(lastStatus[s.id] ?? "") && ["waiting", "finished", "idle"].contains(s.status)
                 && now - (s.ended ?? now) < 60
         }
         if done { celebrations += 1 }
+        if all.contains(where: { $0.status == "attention" && lastStatus[$0.id] != "attention" && lastStatus[$0.id] != nil }) {
+            alerts += 1
+        }
         lastStatus = Dictionary(all.map { ($0.id, $0.status) }, uniquingKeysWith: { a, _ in a })
     }
 
@@ -705,7 +714,7 @@ struct HUDRoot: View {
         }
         // Narrow pill; hover only unfolds it downward. Full width only while talking/dictating.
         .frame(width: model.active != nil ? 380 : (model.isSquare ? IdleBadge.side : 190), alignment: .leading)
-        .modifier(CardBackground())
+        .modifier(CardBackground(tint: model.needsAttention ? .yellow : nil))
         .background(GeometryReader { g in
             Color.clear
                 .onAppear { model.cardFrame = g.frame(in: .global) }
@@ -720,25 +729,66 @@ struct HUDRoot: View {
         // transparent canvas and grows downward inside it.
         .frame(width: HUDPanel.canvas.width, height: HUDPanel.canvas.height, alignment: .top)
         .overlay {
-            if model.confetti { ConfettiBurst(trigger: model.celebrations, card: model.cardFrame) }
+            if model.confetti {
+                ConfettiBurst(trigger: model.celebrations, card: model.cardFrame)
+                ConfettiBurst(trigger: model.alerts, card: model.cardFrame, style: .sparks)
+            }
         }
     }
 }
 
 /// Liquid Glass on macOS 26+, the frosted material before that.
 struct CardBackground: ViewModifier {
+    /// A soft colour wash (yellow while a chat needs the user).
+    var tint: Color?
     private let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
 
     func body(content: Content) -> some View {
-        if #available(macOS 26, *) {
-            content
-                .clipShape(shape)
-                .glassEffect(.regular, in: shape)
-        } else {
-            content
-                .background(.regularMaterial, in: shape)
-                .clipShape(shape)
-                .overlay(shape.strokeBorder(.white.opacity(0.08)))
+        Group {
+            if #available(macOS 26, *) {
+                content
+                    .clipShape(shape)
+                    .glassEffect(tint.map { .regular.tint($0.opacity(0.25)) } ?? .regular, in: shape)
+            } else {
+                content
+                    .background(shape.fill((tint ?? .clear).opacity(0.16)))
+                    .background(.regularMaterial, in: shape)
+                    .clipShape(shape)
+                    .overlay(shape.strokeBorder(tint.map { $0.opacity(0.45) } ?? .white.opacity(0.08)))
+            }
+        }
+        .animation(.easeInOut(duration: 0.4), value: tint)
+    }
+}
+
+/// The status of a chat in the list: ⏳ pulsing while it works, ⚠️ when it needs you, ✅ when done.
+struct StatusMark: View {
+    let status: String
+    @State private var dim = false
+
+    var body: some View {
+        Group {
+            switch status {
+            case "working", "waiting": Text("⏳")
+            case "attention": Text("⚠️")
+            case "finished": Text("✅")
+            case "stopping": Text("⏹️")
+            default: Image(systemName: "circle.fill").font(.system(size: 6)).foregroundStyle(.green.opacity(0.7))
+            }
+        }
+        .font(.system(size: 10))
+        .frame(width: 14)
+        .opacity(dim ? 0.35 : 1)
+        .onAppear { pulse() }
+        .onChange(of: status) { _, _ in pulse() }
+    }
+
+    private func pulse() {
+        let pulsing = ["working", "waiting", "attention"].contains(status)
+        dim = false
+        guard pulsing else { return }
+        withAnimation(.easeInOut(duration: status == "attention" ? 0.5 : 0.9).repeatForever(autoreverses: true)) {
+            dim = true
         }
     }
 }
@@ -1059,18 +1109,13 @@ struct SessionList: View {
 
     @ViewBuilder private func row(_ s: AgentSession, now: Date) -> some View {
                     HStack(spacing: 8) {
-                        Image(systemName: s.status == "finished" ? "checkmark.circle.fill" : "circle.fill")
-                            .font(.system(size: s.status == "finished" ? 9 : 7))
-                            .frame(width: 10)
-                            .foregroundStyle(color(s.status))
-                            .symbolEffect(.pulse, options: .repeating,
-                                          isActive: s.status == "working" || s.status == "waiting")
+                        StatusMark(status: s.status)
                         Text(s.title)
                             .font(.system(size: 12))
                             .lineLimit(1)
                             .truncationMode(.tail)
                         Spacer(minLength: 6)
-                        if !detailed && (s.status == "working" || s.status == "waiting") {
+                        if !detailed && ["working", "waiting", "attention"].contains(s.status) {
                             // Collapsed: still show how long the task has been running.
                             Text(elapsed(since: s.since, now: now))
                                 .font(.system(size: 11).monospacedDigit())
@@ -1122,6 +1167,7 @@ struct SessionList: View {
         case "finished": String(localized: "done")
         case "idle": s.project
         case "stopping": String(localized: "stopping…")
+        case "attention": "\(s.project) • \(String(localized: "needs you"))"
         case "working": "\(s.project) • \(sessionStatus(note: s.note, kind: s.activity, target: s.activity_target, at: s.activity_t))"
         default: s.project
         }

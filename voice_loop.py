@@ -587,6 +587,7 @@ def update_session(data, status, prompt=None):
         if prompt is not None:
             cur.pop("note", None)
         cur.setdefault("since", now)
+        cur.pop("attention", None)
         cur.update(project=project, status=status, updated=now,
                    cwd=data.get("cwd") or cur.get("cwd"),
                    transcript=data.get("transcript_path") or cur.get("transcript"),
@@ -685,17 +686,29 @@ def turn_note(transcript_path, limit=140):
     return first[:limit]
 
 
-def set_activity(sid, kind, target, note=None):
-    """Cheap registry update on every tool call: what the agent is doing right now."""
+# Tools that stop and wait for the user mid-turn (a question with options, plan approval).
+ASK_TOOLS = {"AskUserQuestion", "ExitPlanMode"}
+
+
+def set_activity(sid, kind, target, note=None, attention=None):
+    """Cheap registry update on every tool call: what the agent is doing right now.
+    attention: the agent waits for the user mid-turn (permission, a question) → ⚠️ in the panel;
+    the next tool call means it got the answer and is working again."""
     if not sid:
         return
     with open(STATE_DIR / "sessions.lock", "w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
         reg = load_sessions()
         cur = reg.get(sid)
-        if not cur or cur.get("status") != "working":
+        if not cur or cur.get("status") not in ("working", "attention"):
             return
-        cur.update(activity=kind, activity_target=target, activity_t=time.time(), note=note)
+        if attention:
+            cur.update(status="attention", attention=attention, attention_t=time.time())
+        else:
+            cur["status"] = "working"
+            cur.pop("attention", None)
+        if kind:
+            cur.update(activity=kind, activity_target=target, activity_t=time.time(), note=note)
         tmp = SESSIONS.with_suffix(".tmp")
         tmp.write_text(json.dumps(reg, ensure_ascii=False))
         os.replace(tmp, SESSIONS)
@@ -709,7 +722,9 @@ def pretool_hook():
     except Exception:
         return
     try:
-        set_activity(data.get("session_id"), *activity_of(data), note=turn_note(data.get("transcript_path")))
+        ask = data.get("tool_name") in ASK_TOOLS
+        set_activity(data.get("session_id"), *activity_of(data), note=turn_note(data.get("transcript_path")),
+                     attention="question" if ask else None)
     except Exception as e:
         log(f"activity error: {e!r}")
     if is_cancelled(data.get("session_id")):
@@ -718,6 +733,20 @@ def pretool_hook():
             "permissionDecision": "deny",
             "permissionDecisionReason": CANCEL_REASON,
         }}, ensure_ascii=False))
+
+
+def notify_hook():
+    """Claude Code Notification / Codex PermissionRequest: the agent needs the user right now
+    (a permission prompt) — mark the running session ⚠️. Idle reminders after a finished turn
+    don't count: the session isn't working then."""
+    try:
+        data = json.load(sys.stdin)
+    except Exception:
+        return
+    kind = data.get("notification_type") or data.get("hook_event_name") or ""
+    if kind in ("idle_prompt", "auth_success"):
+        return
+    set_activity(data.get("session_id"), None, None, attention=(data.get("message") or "permission")[:120])
 
 
 # ---------- sending to a chat that is not waiting (HUD: click a recent chat) ----------
@@ -1329,7 +1358,8 @@ VOICE_CONTEXT = (
 
 # event -> (subcommand, timeout)
 HOOKS = {"Stop": ("hook", HOOK_TIMEOUT), "UserPromptSubmit": ("prompt", 10),
-         "PreToolUse": ("pretool", 5)}
+         "PreToolUse": ("pretool", 5), "PostToolUse": ("posttool", 5),
+         "Notification": ("notify", 5)}
 
 
 def hook_command(sub):
@@ -1415,10 +1445,13 @@ def codex_trust_ours():
     which the Codex app doesn't have). The user asked for the integration, so record trust
     for our own hooks — with the hash Codex itself reports."""
     listing = codex_rpc(("hooks/list", {})).get(1) or {}
-    lines = []
+    lines, seen = [], set()
     for group in listing.get("data", []):
         for h in group.get("hooks", []):
+            if h.get("key") in seen:  # listed once per working directory
+                continue
             if str(SCRIPT) in h.get("command", "") and h.get("source") == "user" and h.get("currentHash"):
+                seen.add(h["key"])
                 lines.append(f'[hooks.state.{json.dumps(h["key"])}]\nenabled = true\n'
                              f'trusted_hash = {json.dumps(h["currentHash"])}\n')
     if lines:
@@ -1430,7 +1463,8 @@ def codex_trust_ours():
 # Same contract as Claude Code: Stop (decision=block → continue), UserPromptSubmit (context +
 # «in progress»), PreToolUse (live activity).
 CODEX_HOOKS = {"Stop": ("hook", HOOK_TIMEOUT + 20), "UserPromptSubmit": ("prompt", 10),
-               "PreToolUse": ("pretool", 5)}
+               "PreToolUse": ("pretool", 5),
+               "PostToolUse": ("posttool", 5), "PermissionRequest": ("notify", 5)}
 
 
 def install_codex():
@@ -1492,6 +1526,16 @@ def main():
             hook()
         except Exception as e:  # never break the Claude session
             log(f"error: {e!r}")
+    elif cmd == "posttool":  # the tool ran (permission granted / question answered): working again
+        try:
+            set_activity(json.load(sys.stdin).get("session_id"), None, None)
+        except Exception as e:
+            log(f"posttool hook error: {e!r}")
+    elif cmd == "notify":
+        try:
+            notify_hook()
+        except Exception as e:
+            log(f"notify hook error: {e!r}")
     elif cmd == "prompt":
         try:
             prompt_hook()

@@ -8,6 +8,12 @@
     ],
     "PreToolUse": [
       { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/voice_loop.py\" pretool", "timeout": 5 } ] }
+    ],
+    "PostToolUse": [
+      { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/voice_loop.py\" posttool", "timeout": 5 } ] }
+    ],
+    "Notification": [
+      { "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/voice_loop.py\" notify", "timeout": 5 } ] }
     ]
   }
 }
